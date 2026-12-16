@@ -416,6 +416,11 @@ describe("startServerListPolling", () => {
     vi.useFakeTimers();
     startServerListPolling();
     await vi.advanceTimersByTimeAsync(REFRESH_MS * 3);
+    // Nor do the join flows and retries that fetch on demand.
+    await ensureServerList();
+    await refreshServerList();
+    await retryServerList();
+    await retryServerList();
     expect(fetchMock).not.toHaveBeenCalled();
     expect(backendUnreachableConfirmed()).toBe(false);
   });

@@ -413,6 +413,8 @@ function fetchOnce(): Promise<ServerList | null> {
   if (inflight !== null) return inflight;
   const site = safeSite();
   if (site === undefined) return Promise.resolve(null);
+  // No attempt at all, so no failure either: see apiOnlyOnPlayersMachine.
+  if (apiOnlyOnPlayersMachine()) return Promise.resolve(null);
   inflight = fetchServerList(site)
     .then((list) => {
       if (list !== null) cached = { list, fetchedAt: Date.now() };
