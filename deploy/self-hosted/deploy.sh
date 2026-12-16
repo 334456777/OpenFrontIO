@@ -8,7 +8,8 @@
 # has to be published before it is served.
 set -euo pipefail
 
-ROOT="$(git rev-parse --show-toplevel)"
+# POSIX form (/c/...): a "C:/..." path would split PATH at its colon.
+ROOT="$(cd "$(git rev-parse --show-toplevel)" && pwd)"
 cd "$ROOT"
 # shellcheck disable=SC1091
 . deploy/self-hosted/deploy.conf
