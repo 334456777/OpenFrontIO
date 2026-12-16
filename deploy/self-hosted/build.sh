@@ -12,6 +12,9 @@
 #      source link pointing at <SOURCE_REPO>/tree/<commit>,
 # and assembles .deploy/dist: what the Dockerfile's final stage would hold.
 set -euo pipefail
+# Git Bash would rewrite "/openfrontio/" in arguments and environment
+# variables into a Windows path before node sees it. No effect elsewhere.
+export MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' MSYS2_ENV_CONV_EXCL='*'
 
 # POSIX form (/c/...): a "C:/..." path would split PATH at its colon.
 ROOT="$(cd "$(git rev-parse --show-toplevel)" && pwd)"
