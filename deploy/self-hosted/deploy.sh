@@ -91,6 +91,13 @@ if ! sudo -n cmp -s "$PI/nginx-$DOMAIN.conf" "$SITE"; then
   sudo -n systemctl reload nginx
 fi
 
+ROTATE=/etc/logrotate.d/openfrontio
+if ! sudo -n cmp -s "$PI/logrotate-openfrontio" "$ROTATE"; then
+  echo "updating $ROTATE"
+  sudo -n install -m 644 -o root -g root "$PI/logrotate-openfrontio" "$ROTATE"
+  sudo -n logrotate -d "$ROTATE" >/dev/null 2>&1 || echo "warning: logrotate -d rejected $ROTATE" >&2
+fi
+
 cd "$DIR"
 pm2 startOrReload ecosystem.config.cjs --update-env
 pm2 save >/dev/null

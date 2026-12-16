@@ -1,0 +1,13 @@
+# Rotates the self-hosted game server's pm2 logs (dev mode logs every new
+# public lobby). Installed by deploy.sh as /etc/logrotate.d/openfrontio.
+/home/yusteven/games/openfrontio/logs/*.log {
+    daily
+    maxsize 50M
+    rotate 7
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+    su yusteven yusteven
+}
