@@ -20,6 +20,7 @@ Based on upstream commit `4348cb6ea8d8dfa561a37c1a8091673aa76e6f3c` (2026-12-15)
 3. **Sub-path deployments / 子路径部署**
    - `src/client/BasePath.ts` (new) and `vite.config.ts` (`OPENFRONT_BASE_PATH`): the client can be built for a sub-path such as `/openfrontio/`. With the default `/`, nothing changes.
    - `src/client/ClientEnv.ts`, `src/client/Main.ts`, `src/client/BootInterrupts.ts`: same-origin server URLs and path parsing respect that base.
+   - `src/client/ServerList.ts`: a page on a real hostname whose account API is a loopback address (a dev-mode server published as-is, `DOMAIN=localhost`) no longer polls the server list. That API can only exist on the player's own machine, and its failures were reported as a backend outage that disabled Create/Join lobby.
 4. **License notices / 许可证声明**
    - `src/client/components/Footer.ts` and `resources/lang/{en,zh-CN}.json`: builds made with `VITE_OPENFRONT_SOURCE_URL` show an “unofficial self-hosted build, modified from OpenFront (AGPL-3.0)” line and a link to the exact source commit (AGPL-3.0 section 13). The “© OpenFront and Contributors” notice is kept.
 5. **Self-hosting tooling / 自建部署工具**: `deploy/self-hosted/` (new). Builds and deploys the public site:

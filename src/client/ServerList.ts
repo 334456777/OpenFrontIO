@@ -431,17 +431,43 @@ function fetchOnce(): Promise<ServerList | null> {
   return inflight;
 }
 
+const isLoopbackHost = (host: string) =>
+  host === "localhost" ||
+  host === "127.0.0.1" ||
+  host === "[::1]" ||
+  host === "::1";
+
+/**
+ * True when the API is a loopback address but the page is not: a dev-mode
+ * game server published under a real hostname (a self-hosted copy runs with
+ * DOMAIN=localhost, so getApiBase() is http://localhost:8787 on the
+ * PLAYER's machine). No list can ever arrive there, and polling would only
+ * "confirm" an outage that dims every multiplayer button while the game
+ * server itself is fine. A local dev page (both on localhost) still polls.
+ */
+export function apiOnlyOnPlayersMachine(): boolean {
+  let apiHost: string;
+  try {
+    apiHost = new URL(getApiBase()).hostname;
+  } catch {
+    return false;
+  }
+  return isLoopbackHost(apiHost) && !isLoopbackHost(window.location.hostname);
+}
+
 /**
  * Start the page-load fetch and the heartbeat behind it. Idempotent, never
  * throws, and does nothing on a page that has no site to ask about (a
- * broken BOOTSTRAP_CONFIG) or on a replay shell, which talks to the archive
- * rather than to a live server.
+ * broken BOOTSTRAP_CONFIG), on a replay shell, which talks to the archive
+ * rather than to a live server, or where no API can answer (see
+ * apiOnlyOnPlayersMachine).
  */
 export function startServerListPolling(): void {
   if (polling) return;
   try {
     if (safeSite() === undefined) return;
     if (isReplayShellHost(window.location.hostname)) return;
+    if (apiOnlyOnPlayersMachine()) return;
   } catch {
     return;
   }

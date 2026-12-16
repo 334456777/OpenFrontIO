@@ -408,6 +408,26 @@ describe("retryDelayMs", () => {
 });
 
 describe("startServerListPolling", () => {
+  it("does not poll a loopback API from a page on a real host", async () => {
+    // A self-hosted dev-mode server: DOMAIN=localhost, published as
+    // games.example.com. The API would be the player's own localhost.
+    setBootstrap({ jwtAudience: "localhost", serverHost: undefined });
+    stubLocation("games.example.com");
+    vi.useFakeTimers();
+    startServerListPolling();
+    await vi.advanceTimersByTimeAsync(REFRESH_MS * 3);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(backendUnreachableConfirmed()).toBe(false);
+  });
+
+  it("still polls a loopback API from a local dev page", async () => {
+    setBootstrap({ jwtAudience: "localhost", serverHost: undefined });
+    stubLocation("localhost"); // location.hostname carries no port
+    vi.useFakeTimers();
+    startServerListPolling();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("fetches at page load and keeps a heartbeat, retrying sooner after a failure", async () => {
     vi.useFakeTimers();
     startServerListPolling();
