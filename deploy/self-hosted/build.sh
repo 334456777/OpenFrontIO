@@ -12,9 +12,10 @@
 #      source link pointing at <SOURCE_REPO>/tree/<commit>,
 # and assembles .deploy/dist: what the Dockerfile's final stage would hold.
 set -euo pipefail
-# Git Bash would rewrite "/openfrontio/" in arguments and environment
-# variables into a Windows path before node sees it. No effect elsewhere.
-export MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' MSYS2_ENV_CONV_EXCL='*'
+# Git Bash would rewrite "/openfrontio/" into a Windows path before node
+# sees it, so the base path travels in this one excluded variable (file path
+# arguments still need converting). No effect outside Git Bash.
+export MSYS2_ENV_CONV_EXCL=OPENFRONT_BASE_PATH
 
 # POSIX form (/c/...): a "C:/..." path would split PATH at its colon.
 ROOT="$(cd "$(git rev-parse --show-toplevel)" && pwd)"
@@ -39,7 +40,8 @@ git archive --format=tar "$SHA" | tar -x -C "$WORK"
 
 rm -rf "$WORK/proprietary"
 node "$WORK/deploy/self-hosted/make-assets.mjs" "$WORK/proprietary" "$ZH_TITLE" "基于 OpenFront"
-node "$WORK/deploy/self-hosted/brand.mjs" "$WORK" "$ZH_TITLE" "$EN_TITLE" "$BASE_PATH"
+OPENFRONT_BASE_PATH="$BASE_PATH" \
+  node "$WORK/deploy/self-hosted/brand.mjs" "$WORK" "$ZH_TITLE" "$EN_TITLE"
 
 (
   cd "$WORK"

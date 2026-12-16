@@ -1,9 +1,11 @@
 // Gives a public build its own primary title, in the build copy only.
 //
-//   node deploy/self-hosted/brand.mjs <buildDir> <zhTitle> <enTitle> [basePath]
+//   OPENFRONT_BASE_PATH=/openfrontio/ \
+//     node deploy/self-hosted/brand.mjs <buildDir> <zhTitle> <enTitle>
 //
-// basePath (e.g. "/openfrontio/") also points the installed app's start URL
-// at the sub-path deployment.
+// OPENFRONT_BASE_PATH (the same variable the Vite build reads; an argument
+// starting with "/" would be rewritten by Git Bash) also points the
+// installed app's start URL at the sub-path deployment.
 //
 // OpenFront's AGPL section 7(c) term: modified versions must not use
 // "OpenFront" as their primary title or imply official endorsement. So the
@@ -14,7 +16,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const [dir, zhTitle, enTitle, basePath = "/"] = process.argv.slice(2);
+const [dir, zhTitle, enTitle] = process.argv.slice(2);
+const basePath = process.env.OPENFRONT_BASE_PATH ?? "/";
 if (!dir || !zhTitle || !enTitle) {
   console.error("usage: brand.mjs <buildDir> <zhTitle> <enTitle>");
   process.exit(2);
