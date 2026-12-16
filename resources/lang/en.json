@@ -2246,7 +2246,9 @@
     "troubleshooting": "Troubleshooting",
     "tutorial": "Tutorial",
     "user_avatar_alt": "{username}'s avatar",
-    "wiki": "Wiki"
+    "wiki": "Wiki",
+    "unofficial_build": "Unofficial self-hosted build, modified from OpenFront (AGPL-3.0).",
+    "source_code": "Source code"
   },
   "map": {
     "achiran": "Achiran",

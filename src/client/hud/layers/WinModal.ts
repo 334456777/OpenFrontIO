@@ -441,7 +441,7 @@ export class WinModal extends LitElement implements Controller {
                     .scenario=${this.scenarioVote}
                   ></scenario-vote-panel>`
             }
-            ${this.innerHtml()}
+            <!-- Local build: no end-of-game promo box (Steam, Discord, store). -->
           </div>
           <!-- Leaving is the quieter action, on the left; staying in the game
                is the main one, on the right. Sharing a milestone sits between

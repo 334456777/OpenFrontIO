@@ -20,6 +20,7 @@ import {
   type RenewalPushedBy,
   type UserMeResponse,
 } from "@openfront/shared/ApiSchemas";
+import { stripBasePath } from "./BasePath";
 import type { ResolvedCosmetic } from "./Cosmetics";
 import type { DesktopUpdateState } from "./DesktopShell";
 import { lapseNoticeDue } from "./PlayerName";
@@ -154,7 +155,7 @@ export function isCleanHomepage(
   desktopShell: boolean,
 ): boolean {
   if (location.hash !== "") return false;
-  if (location.pathname === "/") return true;
+  if (stripBasePath(location.pathname) === "/") return true;
   return desktopShell && location.pathname === "/index.html";
 }
 

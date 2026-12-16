@@ -114,7 +114,8 @@ export class LangSelector extends LitElement {
    * good, because a saved choice outranks both of these.
    */
   private defaultLocale(): string {
-    const osLocale = navigator.language;
+    // Local build: Simplified Chinese unless the player picked a language.
+    const osLocale = "zh-CN";
     const steamLocale = desktopSteamLocale();
     if (steamLocale === null) return osLocale;
     return this.getClosestSupportedLang(steamLocale) === "en"

@@ -1,3 +1,5 @@
+// First: sub-path deployments patch history before anything uses it.
+import { stripBasePath } from "./BasePath";
 // First: before any component module fetches the catalog.
 import "./ExpectExperiments";
 import { GAME_ID_REGEX } from "@openfront/engine-api/Schemas";
@@ -949,8 +951,8 @@ class Client {
       }
       const isAdFree =
         userMeResponse !== false && userMeResponse.player?.adfree === true;
-      window.adsEnabled =
-        !isAdFree && !gamePortal.isOnGamePortal() && !isDesktopShell();
+      // Local build: ads are always off (same path as an ad-free account).
+      window.adsEnabled = false;
       syncHashedEmail(userMeResponse, window.adsEnabled).catch((e) =>
         console.warn("Hashed email sync failed", e),
       );
@@ -1885,7 +1887,7 @@ class Client {
 
     // Every version's page is also served under /v/<commit>/ (multi-server
     // v2), so the game path may sit behind that prefix.
-    const pathMatch = window.location.pathname.match(
+    const pathMatch = stripBasePath(window.location.pathname).match(
       /^(?:\/v\/[^/]+)?\/(?:w\d+\/)?game\/([^/]+)/,
     );
     const lobbyId =
@@ -2709,7 +2711,7 @@ class Client {
         ? "/streamer-mode"
         : ClientEnv.gamePath(lobbyId);
     }
-    const currentUrl = window.location.pathname;
+    const currentUrl = stripBasePath(window.location.pathname);
 
     if (currentUrl !== targetUrl) {
       history.replaceState(null, "", targetUrl);
@@ -2743,7 +2745,7 @@ class Client {
     if (this.lobbyHandle === null) {
       if (wasJoining) {
         const canceledLobby = event?.detail?.lobby;
-        const pathname = window.location.pathname;
+        const pathname = stripBasePath(window.location.pathname);
         const matchesCanceledLobby =
           typeof canceledLobby === "string"
             ? pathname === ClientEnv.gamePath(canceledLobby) ||

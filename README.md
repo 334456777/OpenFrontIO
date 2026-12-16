@@ -1,3 +1,7 @@
+> [!IMPORTANT]
+> **Unofficial fork / 非官方 fork.** This is a modified copy of [openfrontio/OpenFrontIO](https://github.com/openfrontio/OpenFrontIO), not affiliated with or endorsed by OpenFront. The modifications (no ads, Simplified Chinese, sub-path self-hosting) are listed in [MODIFICATIONS.md](MODIFICATIONS.md). They are on the `self-hosted` branch and deployed at https://games.yusteven.com/openfrontio/ .
+> 本仓库是 OpenFront 的修改版（去广告、汉化、子路径自建部署），与官方无关。修改内容见 [MODIFICATIONS.md](MODIFICATIONS.md)。
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="proprietary/images/OpenFrontLogoDark.svg">

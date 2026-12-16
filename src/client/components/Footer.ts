@@ -1,12 +1,16 @@
 import { assetUrl } from "@openfront/shared/AssetUrls";
 import { LitElement, html, nothing } from "lit";
 import { customElement, state } from "lit/decorators.js";
+import { withBasePath } from "../BasePath";
 import {
   composeVersionDisplay,
   desktopVersion,
   isSteamShell,
 } from "../DesktopShell";
 import { currentGameVersion } from "../GameVersion";
+
+// Empty unless the build sets it (deploy/self-hosted/build.sh).
+const SOURCE_URL: string = import.meta.env?.VITE_OPENFRONT_SOURCE_URL ?? "";
 import "./SteamWishlistButton";
 
 @customElement("page-footer")
@@ -126,31 +130,42 @@ export class Footer extends LitElement {
             class="text-xs mt-1 lg:mt-2 flex items-center justify-center gap-4 px-4"
           >
             <a
-              href="/terms-of-service.html"
+              href=${withBasePath("/terms-of-service.html")}
               data-i18n="main.terms_of_service"
               target="_blank"
               class="hover:text-white transition-colors"
             ></a>
             <span data-i18n="main.copyright"></span>
             <a
-              href="/privacy-policy.html"
+              href=${withBasePath("/privacy-policy.html")}
               data-i18n="main.privacy_policy"
               target="_blank"
               class="hover:text-white transition-colors"
             ></a>
           </div>
+          <!-- Self-hosted deployments built with VITE_OPENFRONT_SOURCE_URL:
+               say this is not the official site, and offer the modified
+               source (AGPL-3.0 section 13). -->
+          ${
+            SOURCE_URL
+              ? html`<div class="text-xs mt-1 text-center px-4 opacity-70">
+                  <span data-i18n="main.unofficial_build"></span>
+                  <a
+                    href=${SOURCE_URL}
+                    target="_blank"
+                    data-i18n="main.source_code"
+                    class="underline hover:text-white transition-colors"
+                  ></a>
+                </div>`
+              : nothing
+          }
         </div>
 
         <!-- Phones keep the full store widget on the play page instead; there
              is no room for it here. -->
         <div
           class="hidden lg:flex lg:col-start-3 lg:items-center lg:justify-end lg:pt-2 lg:pr-20"
-        >
-          <steam-wishlist-button
-            campaign="home_desktop"
-            class="min-w-0 flex-1 max-w-[544px]"
-          ></steam-wishlist-button>
-        </div>
+        ></div>
 
         <!-- Single instance: translateText() resolves the active language via
              document.querySelector("lang-selector"), so a second one would

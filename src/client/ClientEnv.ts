@@ -9,6 +9,7 @@ import {
 import { ServerList } from "@openfront/shared/ServerList";
 import { JWK } from "jose";
 import { z } from "zod";
+import { BASE_PATH } from "./BasePath";
 
 /**
  * No server is known: the API's list has not loaded (or carries none for
@@ -571,7 +572,13 @@ export function deriveServerWsBase(
     locationProtocol,
     locationHost,
   );
-  return `${secure ? "wss:" : "ws:"}//${host}`;
+  return `${secure ? "wss:" : "ws:"}//${host}${sameOriginBasePath(serverHost)}`;
+}
+
+// Same-origin game servers sit under the page's sub-path deployment, if any
+// (BasePath.ts); an explicit serverHost names its own root.
+function sameOriginBasePath(serverHost: string | undefined): string {
+  return serverHost ? "" : BASE_PATH;
 }
 
 /** Game-server HTTP origin: see resolveServerOrigin. */
@@ -585,7 +592,7 @@ export function deriveServerHttpBase(
     locationProtocol,
     locationHost,
   );
-  return `${secure ? "https:" : "http:"}//${host}`;
+  return `${secure ? "https:" : "http:"}//${host}${sameOriginBasePath(serverHost)}`;
 }
 
 /** Whether an origin on this scheme is a real web address someone else can open. */

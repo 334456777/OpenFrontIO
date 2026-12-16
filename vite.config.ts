@@ -458,7 +458,9 @@ export default defineConfig(({ mode }) => {
       ],
     },
     root: "./",
-    base: "/",
+    // OPENFRONT_BASE_PATH (e.g. "/openfrontio/") builds for a sub-path
+    // deployment; see src/client/BasePath.ts. Unset means the site root.
+    base: process.env.OPENFRONT_BASE_PATH ?? "/",
     publicDir: isProduction ? false : "resources",
 
     // Vite's JS preload helper (`__vitePreload`, used by dynamic import())
