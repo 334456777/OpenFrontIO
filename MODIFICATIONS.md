@@ -27,6 +27,8 @@ Based on upstream commit `4348cb6ea8d8dfa561a37c1a8091673aa76e6f3c` (2026-12-15)
    - It leaves OpenFront's proprietary assets (`proprietary/`) out of the public build, replacing the visible ones with this fork's own images (`make-assets.mjs`, CC BY-SA 4.0).
    - It gives the public build its own title, so “OpenFront” is not its primary title (`brand.mjs`, LICENSE section 7(c)).
    - It refuses to deploy a commit that has not been pushed here.
+   - `local-install.sh` and `local/launcher.mjs` install the same build as a separate local copy to play.
+6. **Contributor notes / 开发说明**: `CLAUDE.md` describes this fork's workflow, the license terms public builds must keep, sub-path URL handling and the zh-CN translation rule. It also corrects the upstream notes on `CDN_BASE` and `npm test`, and states the Node/npm requirement and the manual format/lint step.
 
 ## Licenses / 许可证
 

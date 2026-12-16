@@ -9,7 +9,7 @@ npm run inst             # Install deps (uses npm ci --ignore-scripts — do NOT
 npm run dev              # Run client + server in dev mode with hot reload
 npm run start:client     # Client only
 npm run start:server-dev # Server only
-npm test                 # Run all tests (Vitest)
+npm test                 # Client + node tests (Vitest; the perf project is run separately)
 npm run test:changed     # Only tests affected by changes since origin/main
 npm run test:coverage    # Tests with coverage
 npm run lint             # Oxlint
@@ -18,6 +18,10 @@ npm run format           # Oxfmt
 npm run build-prod       # Production build
 npm run typecheck        # tsc for the root project and each package
 ```
+
+Requires Node >=24.15 <25 and npm 12 (`package.json` engines; `.npmrc` sets `engine-strict`).
+
+`.npmrc` also sets `ignore-scripts`, so husky's pre-commit hook (lint-staged: `oxlint --fix`, `oxfmt`) is never installed. Run `npx oxfmt <files>` and `npx oxlint <files>` on what you changed before committing. CI additionally runs `npm run typecheck`, `npm run build-prod`, `npm run format:check`, and checks that `npm run gen-maps` leaves no diff.
 
 **Run a single test file:**
 
@@ -73,7 +77,17 @@ Every WebSocket frame is a compact binary encoding of those schemas
 
 ### CDN / Static Assets
 
-The game server only serves `index.html` and the WebSocket. All other assets (JS bundle, images, maps, worker) come from a CDN bucket. `CDN_BASE` is an empty string in dev (falls back to same-origin) and a full origin (e.g. `https://cdn.example.com`) in production. It is set as both a Vite build-time variable and a server runtime env var.
+The game server only serves `index.html` and the WebSocket. All other assets (JS bundle, images, maps, worker) come from a CDN bucket. `CDN_BASE` is an empty string in dev (falls back to same-origin) and a full origin (e.g. `https://cdn.example.com`) in production, or a path prefix (`/openfrontio` in this fork's sub-path deployment). It is a server runtime env var only (`ServerEnv.cdnBase()`, applied per request by `src/server/RenderHtml.ts`); production builds don't bake it in.
+
+## This fork
+
+Unofficial fork of openfrontio/OpenFrontIO, modified for self-hosting at games.yusteven.com/openfrontio (see `MODIFICATIONS.md`).
+
+- Work on branch `self-hosted` and push to remote `fork` (`origin` is upstream). Record every change in `MODIFICATIONS.md` (the AGPL-3.0 §5(a) modification notice).
+- License terms public builds must keep (`LICENSE`, additional terms): the "© OpenFront and Contributors" notice stays visible, "OpenFront" is not the primary title (`deploy/self-hosted/brand.mjs` brands public builds), and `proprietary/` assets are not shipped (`deploy/self-hosted/make-assets.mjs` provides stand-ins).
+- Sub-path builds: `OPENFRONT_BASE_PATH=/openfrontio/` sets Vite's `base`, and `src/client/BasePath.ts` prefixes history URLs and same-origin server bases. New client code that builds a root-relative URL should use `withBasePath()`; code that parses `location.pathname` should use `stripBasePath()`. Both are no-ops with the default base `/`.
+- Self-hosted servers run `GAME_ENV=dev`: prod mode needs OpenFront's closed-source API (accounts, store, ranked, server list), which this fork does not have.
+- Deploy with `deploy/self-hosted/` (see its README). `deploy.sh` refuses a commit that is not the tip of `fork/self-hosted`, because the site's footer links that commit as its source.
 
 ## Key Files
 
@@ -96,6 +110,8 @@ The game server only serves `index.html` and the WebSocket. All other assets (JS
 ## UI Text / i18n
 
 All user-visible text must go through `translateText()` and have a corresponding entry added to `resources/lang/en.json`. Translations are managed via Crowdin. DO NOT modify any other translation files.
+
+Fork exception: this fork maintains `resources/lang/zh-CN.json` itself (completed translations; zh-CN is the default language). When you add a key to `en.json`, add its Simplified Chinese translation to `zh-CN.json` as well. Still don't touch the other language files.
 
 ## Testing Patterns
 
